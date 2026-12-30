@@ -11,7 +11,7 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Roasters Sort v2.3.1 - 1500 Stages & 231 Achievements</title>
+  <title>Roasters Sort v2.3.0 - 1500 Stages & 231 Achievements</title>
   <!-- v2.1.2：GS2 は つかわない（ランキングは ぜんぶ Firestore に いっぺん した） -->
 
   <!-- Firebase: アカウント認証・Firestore -->
@@ -3090,7 +3090,7 @@
   <div id="app-wrapper">
 
     <!-- 右上のバージョン表記 -->
-    <div class="version-badge">ver.2.3.1</div>
+    <div class="version-badge">ver.2.3.0</div>
 
     <!-- 1. ホーム画面 -->
     <div id="home-screen" class="screen active">
@@ -3691,7 +3691,7 @@
     <div id="tutorial-modal" class="modal-overlay">
       <div class="tutorial-card">
         <div class="tutorial-header-top">
-          <div class="tutorial-title">☕ 遊び方ガイド (v2.3.1)</div>
+          <div class="tutorial-title">☕ 遊び方ガイド (v2.3.0)</div>
           <button class="tutorial-close-x" onclick="closeTutorialModal()">×</button>
         </div>
 
@@ -3752,7 +3752,7 @@
         </div>
 
         <div class="tutorial-section">
-          <h4>🆕 v2.3.1 修正（カフェ経営：お客さんは 1人ずつ）</h4>
+          <h4>🆕 v2.3.0 修正（カフェ経営：お客さんは 1人ずつ）</h4>
           <p>・<strong>☕ カフェ経営のお客さん：</strong> お店に 来る お客さんは <strong>1人ずつ</strong> に なりました。その 人の 注文を つくって 提供しおわる（または がまんの 時間ぎれで かえる）まで、つぎの お客さんは 来ません。あわてずに 1人ずつ たいおう できます。</p>
         </div>
 
@@ -4496,7 +4496,7 @@
   </div>
 
   <script>
-    const GAME_VERSION = "2.3.1";
+    const GAME_VERSION = "2.3.0";
     window.GAME_VERSION = GAME_VERSION;
     /* ============================================================
      *  サウンド（効果音・BGM）
@@ -8268,7 +8268,7 @@
       ctx.fillStyle = '#8a5a2b';
       ctx.font = `700 22px ${FONT}`;
       ctx.textAlign = 'left';
-      ctx.fillText(`ver.2.3.1 ・ ${d.date}`, 54, H - 26);
+      ctx.fillText(`ver.2.3.0 ・ ${d.date}`, 54, H - 26);
       ctx.textAlign = 'right';
       ctx.fillText('kai-tsrugai.github.io/coffeesort-game/', W - 54, H - 26);
       ctx.textAlign = 'left';
@@ -10133,7 +10133,7 @@
       ms *= Math.max(0.6, 1 - v230Ambience() / 200);
       return Math.max(1200, Math.round(ms));
     }
-    // v2.3.1：お客さんは 1人ずつ。提供（または 時間ぎれ）から つぎの 人が 来るまでの 時間
+    // v2.3.0：お客さんは 1人ずつ。提供（または 時間ぎれ）から つぎの 人が 来るまでの 時間
     function v230NextCustomerDelayMs() {
       let ms = 1200;
       if (v230HasEquip('eq_seater')) ms *= 0.75;
@@ -10172,7 +10172,7 @@
     }
     function v230SpawnCustomer(forceDrink) {
       if (!v230Shop.open) return null;
-      // v2.3.1：お客さんは 1人ずつ。いまの 人の 注文を 提供しおわるまで つぎの 人は 来ない
+      // v2.3.0：お客さんは 1人ずつ。いまの 人の 注文を 提供しおわるまで つぎの 人は 来ない
       if (v230Shop.customers.length >= 1) return null;
       const drink = forceDrink || v230RandomDrink();
       const faces = ['😊', '🙂', '😄', '🥰', '😋', '🤗', '😌'];
