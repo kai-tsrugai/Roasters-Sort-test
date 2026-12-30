@@ -11,7 +11,7 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Roasters Sort v2.3.2 - 1500 Stages & 231 Achievements</title>
+  <title>Roasters Sort v2.3.3 - 1500 Stages & 231 Achievements</title>
   <!-- v2.1.2：GS2 は つかわない（ランキングは ぜんぶ Firestore に いっぺん した） -->
 
   <!-- Firebase: アカウント認証・Firestore -->
@@ -3100,6 +3100,42 @@
   }
   .lang-toggle-btn:active { transform: translateY(1px); }
   body.lang-en .lang-toggle-btn { border-color: var(--accent-color); color: var(--accent-color); }
+
+  /* v2.3.3：👟 歩数でコイン（スマホ・タブレットだけ） */
+  .home-btn.steps-btn {
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: #fff;
+    border-color: #047857;
+    box-shadow: 0 3px 0 #047857;
+  }
+  .v233-today { background: #ecfdf5; border: 2px solid #6ee7b7; border-radius: 14px; padding: 8px 10px; margin: 6px 0; text-align: center; }
+  .v233-today-num { font-size: 1.9rem; font-weight: 900; color: #047857; line-height: 1.1; }
+  .v233-unit { font-size: 0.8rem; font-weight: 800; margin-left: 3px; color: #065f46; }
+  .v233-today-sub { font-size: 0.62rem; color: #065f46; font-weight: 700; margin-top: 2px; }
+  .v233-bar { height: 12px; background: #d1fae5; border-radius: 999px; overflow: hidden; margin: 6px 0 4px; border: 1px solid #6ee7b7; }
+  .v233-bar-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #f59e0b); border-radius: 999px; transition: width 0.3s; }
+  .v233-coins { font-size: 0.6rem; font-weight: 800; color: #92400e; }
+  .v233-total-line { font-size: 0.58rem; color: #047857; font-weight: 800; margin-top: 3px; }
+  .v233-section-title { font-size: 0.7rem; font-weight: 900; color: var(--primary-color); margin: 8px 0 3px; text-align: left; }
+  .v233-milestones { display: flex; flex-direction: column; gap: 4px; }
+  .v233-ms { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fffaf2; border: 2px solid #f3d9b1; border-radius: 12px; padding: 5px 8px; }
+  .v233-ms.ready { border-color: #f59e0b; background: #fff7e0; }
+  .v233-ms.done { opacity: 0.75; background: #f3f4f6; border-color: #d1d5db; }
+  .v233-ms-left { display: flex; flex-direction: column; text-align: left; }
+  .v233-ms-step { font-size: 0.74rem; font-weight: 900; color: #3b2a1a; }
+  .v233-ms-coin { font-size: 0.62rem; font-weight: 800; color: #b45309; }
+  .v233-ms-btn { min-width: 96px; padding: 5px 8px; font-size: 0.62rem; font-weight: 900; border-radius: 999px; border: 2px solid #059669; background: #059669; color: #fff; cursor: pointer; font-family: inherit; }
+  .v233-ms-btn.locked { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; cursor: default; }
+  .v233-ms-btn.done { background: #fff; color: #059669; border-color: #6ee7b7; cursor: default; }
+  .v233-claimall { margin: 6px auto 0; width: 100%; padding: 6px; font-size: 0.72rem; }
+  .v233-mode-box { background: #fff; border: 2px dashed #a7f3d0; border-radius: 12px; padding: 6px 8px; margin: 5px 0; text-align: left; }
+  .v233-mode-title { font-size: 0.66rem; font-weight: 900; color: #065f46; }
+  .v233-mode-note { font-size: 0.56rem; color: #4b5563; line-height: 1.45; margin: 3px 0; }
+  .v233-btn { width: 100%; padding: 6px; margin: 4px 0 0; font-size: 0.68rem; }
+  .v233-manual-row { display: flex; gap: 5px; align-items: center; margin-top: 4px; }
+  .v233-input { flex: 1; min-width: 0; font-size: 0.8rem; font-family: inherit; border: 2px solid #6ee7b7; border-radius: 10px; padding: 5px 8px; color: #134e4a; background: #f8fffe; }
+  .v233-manual-row .v233-btn { width: auto; margin: 0; flex-shrink: 0; }
+  .v233-foot { font-size: 0.56rem; color: #6b7280; line-height: 1.5; margin-top: 6px; text-align: left; }
 </style>
 </head>
 <body id="body-root">
@@ -3109,7 +3145,7 @@
   <div id="app-wrapper">
 
     <!-- 右上のバージョン表記 -->
-    <div class="version-badge">ver.2.3.2</div>
+    <div class="version-badge">ver.2.3.3</div>
 
     <!-- 1. ホーム画面 -->
     <div id="home-screen" class="screen active">
@@ -3160,6 +3196,8 @@
         <button class="home-btn farm-btn-home" id="home-farm-btn" onclick="openFarmModal()">🌱 コーヒー豆畑 (育った豆:0 / 手持ち:0豆)</button>
         <button class="home-btn action-game-btn" id="home-action-btn" onclick="openActionGame()">🏃 店主のコイン集め (1枚=+5🪙)</button>
         <button class="home-btn slot-btn" id="home-slot-btn" onclick="openSlotGame()">🎰 3リールスロット (1回 🪙100)</button>
+        <!-- v2.3.3：👟 歩数でコイン（スマホ・タブレットの ときだけ 表示。PCでは かくす） -->
+        <button class="home-btn steps-btn" id="home-steps-btn" style="display:none;" onclick="v233OpenStepsModal()">👟 歩数でコイン (きょう 0歩・+0🪙)</button>
         <button class="home-btn secondary" onclick="openNameModal()">👤 プレイヤー名設定 (<span id="home-player-name">名無し</span><span id="home-player-title" class="title-badge" style="display:none;"></span>)</button>
         <button class="home-btn secondary" id="home-title-btn" onclick="openTitleModal()">🏅 称号 (0/11)</button>
         <button class="home-btn secondary" id="account-home-btn" onclick="openAccountModal()">🔐 アカウント（未ログイン）</button>
@@ -3711,7 +3749,7 @@
     <div id="tutorial-modal" class="modal-overlay">
       <div class="tutorial-card">
         <div class="tutorial-header-top">
-          <div class="tutorial-title">☕ 遊び方ガイド (v2.3.2)</div>
+          <div class="tutorial-title">☕ 遊び方ガイド (v2.3.3)</div>
           <button class="tutorial-close-x" onclick="closeTutorialModal()">×</button>
         </div>
 
@@ -3774,6 +3812,14 @@
         <div class="tutorial-section">
           <h4>🆕 v2.3.2 修正（バージョン表記は ホーム画面だけに ひょうじ）</h4>
           <p>・<strong>🔖 右上の バージョン表記（ver.2.3.2）：</strong> ホーム画面に いるときだけ 見えるように なりました。ショップ・図鑑・ゲーム・設定などの ほかの 画面や、モーダル（ポップアップ）を ひらいている ときは かくれます。ホームに もどると また 見えます。</p>
+        </div>
+        <div class="tutorial-section">
+          <h4>🆕 v2.3.3 新機能（👟 歩数でコイン）</h4>
+          <p>・<strong>👟 歩数でコイン：</strong> スマホ・タブレットで あそぶ ときだけ、ホームに「👟 歩数でコイン」ボタンが 出ます（パソコンでは 出ません）。歩くと コインが もらえる おトクな 機能です。</p>
+          <p>・<strong>📳 センサーで かぞえる：</strong> 「歩数センサーを つかう」を おすと、ゲームを ひらいている あいだ 歩数を かぞえます（iPhoneは はじめての とき「きょか」の ボタンが 出ます）。</p>
+          <p>・<strong>📱 手入力も できる：</strong> iPhoneの「ヘルスケア」で 見た「きょうの 歩数」を 入れて とうろく することも できます。センサーの 数と くらべて、おおきい ほうを「きょうの 歩数」に します（２回 かぞえない ため）。</p>
+          <p>・<strong>🎁 もらえる コイン：</strong> 1,000歩で +10🪙／3,000歩で +15🪙／5,000歩で +20🪙／8,000歩で +25🪙／10,000歩で +30🪙（1日 ぜんぶで 100🪙まで）。歩数は 1日 10,000歩まで かぞえます。</p>
+          <p>・<strong>🕛 まい日 リセット：</strong> 日本時間の 0時に リセットされます。きろくは この端末に ほぞんされ、ログイン中は クラウドにも ほぞんされます。</p>
         </div>
         <div class="tutorial-section">
           <h4>🆕 v2.3.2 新機能（日本語／English の 切り替え）</h4>
@@ -4076,6 +4122,44 @@
         <div id="pattern-legend" class="pattern-legend"></div>
         <button class="home-btn" id="pattern-toggle-btn" style="margin:8px auto 0; width:100%; padding:6px;" onclick="togglePatternMode()">もよう表示を ON にする</button>
         <p class="v150-note" style="margin-top:6px;">設定は保存され、リロードしても残ります。</p>
+      </div>
+    </div>
+    <!-- 👟 v2.3.3：歩数でコイン（スマホ・タブレットだけ） -->
+    <div id="steps-modal" class="modal-overlay" onclick="if(event.target===this)v233CloseStepsModal()">
+      <div class="tutorial-card">
+        <div class="tutorial-header-top">
+          <div class="tutorial-title">👟 歩数でコイン</div>
+          <button class="tutorial-close-x" onclick="v233CloseStepsModal()">×</button>
+        </div>
+        <p class="v150-note">スマホや タブレットで 歩くと コインが もらえるよ。1日 10,000歩まで（上限）。</p>
+        <div class="v233-today">
+          <div class="v233-today-num"><span id="v233-steps-count">0</span><span class="v233-unit">歩</span></div>
+          <div class="v233-today-sub" id="v233-steps-sub">きょう の 歩数（のこり 10,000歩）</div>
+          <div class="v233-bar"><span id="v233-bar-fill" class="v233-bar-fill"></span></div>
+          <div class="v233-coins" id="v233-coins-line">きょう もらった コイン: +0🪙 ／ まだ うけとれる コイン: 0🪙</div>
+          <div class="v233-total-line" id="v233-total-line">これまで: 0歩 ・ +0🪙</div>
+        </div>
+        <div class="v233-section-title">🎁 歩数で もらえる コイン</div>
+        <div id="v233-milestones" class="v233-milestones"></div>
+        <button class="home-btn v233-claimall" id="v233-claimall-btn" style="display:none;" onclick="v233ClaimAll()">🎁 まとめて 受け取る（+0🪙）</button>
+        <div class="v233-section-title">📱 歩数を ふやす ほうほう</div>
+        <div class="v233-mode-box">
+          <div class="v233-mode-title">① ゲームを ひらいている あいだ センサーで かぞえる</div>
+          <div class="v233-mode-note" id="v233-sensor-note">「歩数センサーを つかう」を おすと、ゲームを ひらいている あいだ 歩数を かぞえるよ。</div>
+          <button class="home-btn v233-btn" id="v233-sensor-btn" onclick="v233SensorToggle()">📳 歩数センサーを つかう</button>
+        </div>
+        <div class="v233-mode-box">
+          <div class="v233-mode-title">② ヘルスケアの「きょうの 歩数」を 手入力する</div>
+          <div class="v233-mode-note">iPhoneの「ヘルスケア」アプリ →「ブラウズ」→「アクティビティ」→「歩数」で きょうの 歩数が 見られるよ。</div>
+          <div class="v233-mode-note">ヘルスケアで 見た「きょうの 合計歩数」を 入れてね。</div>
+          <div class="v233-manual-row">
+            <input type="number" id="v233-manual-input" class="v233-input" inputmode="numeric" pattern="[0-9]*" min="0" max="100000" placeholder="例: 3200" aria-label="きょうの 歩数">
+            <button class="home-btn v233-btn" id="v233-manual-btn" onclick="v233SubmitManual()">📥 とうろく</button>
+          </div>
+          <div class="v233-mode-note" id="v233-manual-note">センサー: 0歩 ／ 手入力: 0歩 ／ きょうの 歩数は おおきい ほうを つかうよ</div>
+        </div>
+        <div class="v233-foot">センサーの 歩数と 手入力の 歩数は、おおきい ほうを「きょうの 歩数」に するよ（２回 かぞえない ため）。<br>まい日 0時（日本時間）に リセット。1日 10,000歩まで。</div>
+        <button class="home-btn secondary" style="margin:8px auto 0; width:100%; padding:6px;" onclick="v233CloseStepsModal()">閉じる</button>
       </div>
     </div>
     <!-- ⭐ プレイヤーレベル モーダル（v1.5.0） -->
@@ -4529,7 +4613,7 @@
   </div>
 
   <script>
-    const GAME_VERSION = "2.3.2";
+    const GAME_VERSION = "2.3.3";
     window.GAME_VERSION = GAME_VERSION;
     /* ============================================================
      *  サウンド（効果音・BGM）
@@ -8301,7 +8385,7 @@
       ctx.fillStyle = '#8a5a2b';
       ctx.font = `700 22px ${FONT}`;
       ctx.textAlign = 'left';
-      ctx.fillText(`ver.2.3.2 ・ ${d.date}`, 54, H - 26);
+      ctx.fillText(`ver.2.3.3 ・ ${d.date}`, 54, H - 26);
       ctx.textAlign = 'right';
       ctx.fillText('kai-tsrugai.github.io/coffeesort-game/', W - 54, H - 26);
       ctx.textAlign = 'left';
@@ -13833,6 +13917,434 @@
     };
   </script>
 
+<!-- v2.3.3：👟 歩数でコイン（スマホ・タブレットだけ） -->
+<script>
+/* ===== v2.3.3 歩数でコイン（スマホ・タブレットだけ） =====
+   - ホームの「👟 歩数でコイン」ボタンは スマホ・タブレットの ときだけ 出す（パソコンでは かくす）
+   - 歩数は 2つの ほうほうで ふえる：
+       ① ゲームを ひらいている あいだ 加速度センサー（devicemotion）で 数える
+          ※ iPhone（iOS）は DeviceMotionEvent.requestPermission() の きょかが ひつよう
+       ② iPhoneの ヘルスケアなどで 見た「きょうの 歩数」を 手入力する
+   - きょうの 歩数 = センサーと 手入力の おおきい ほう（２回 かぞえない ため）
+   - 1日 10,000歩まで／コインは 5つの マイルストーンで 合計 100🪙まで
+   - 日本時間 0時に リセット。状態は localStorage の roasters_steps_v233 に 保存（roasters_ なので クラウド保存にも のる）
+*/
+var V233_KEY = 'roasters_steps_v233';
+var V233_SENSOR_KEY = 'roasters_steps_sensor_on_v233';
+var V233_DAILY_CAP = 10000;
+var V233_MILESTONES = [
+  { steps: 1000, coins: 10 },
+  { steps: 3000, coins: 15 },
+  { steps: 5000, coins: 20 },
+  { steps: 8000, coins: 25 },
+  { steps: 10000, coins: 30 }
+];
+var v233State = { date: '', sensor: 0, manual: 0, claimed: [], coinsToday: 0, totalSteps: 0, totalCoins: 0 };
+var v233Sensor = { listening: false, lp: 0, armed: true, lastStepAt: 0, permission: 'unknown' };
+var v233Ready = false;
+
+/* 日本時間の きょう（YYYY-MM-DD） */
+function v233Today() {
+  try {
+    if (typeof v190JstDateStr === 'function' && typeof v190Now === 'function') return v190JstDateStr(v190Now());
+  } catch (e) {}
+  var d = new Date(Date.now() + 9 * 3600 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+function v233Num(n) { n = Number(n) || 0; if (n < 0) n = 0; return Math.floor(n); }
+function v233Fmt(n) { return v233Num(n).toLocaleString('en-US'); }
+
+/* スマホ・タブレットの ときだけ true（パソコンの キーボード・マウスは false） */
+function v233IsMobileDevice() {
+  try {
+    if (window.__v233ForceMobile === true) return true;
+    if (window.__v233ForceMobile === false) return false;
+  } catch (e) {}
+  var ua = '';
+  try { ua = navigator.userAgent || ''; } catch (e) {}
+  if (/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|BlackBerry|Opera Mini|IEMobile|HarmonyOS|Windows Phone/i.test(ua)) return true;
+  var touchPoints = 0;
+  try { touchPoints = Number(navigator.maxTouchPoints) || 0; } catch (e) {}
+  /* iPadOS（Mac と 表示されるが タッチが できる） */
+  if ((navigator.platform === 'MacIntel' || /Macintosh/.test(ua)) && touchPoints > 1) return true;
+  /* タッチ操作が メインの タブレット（PCの マウス・トラックパッドは のぞく） */
+  var coarse = false, hoverNone = false;
+  try {
+    if (window.matchMedia) {
+      coarse = !!window.matchMedia('(pointer: coarse)').matches;
+      hoverNone = !!window.matchMedia('(hover: none)').matches;
+    }
+  } catch (e) {}
+  return !!(coarse && hoverNone && touchPoints > 0);
+}
+
+function v233Load() {
+  try {
+    var raw = localStorage.getItem(V233_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return;
+    v233State.date = (typeof o.date === 'string') ? o.date : '';
+    v233State.sensor = v233Num(o.sensor);
+    v233State.manual = v233Num(o.manual);
+    v233State.claimed = Array.isArray(o.claimed) ? o.claimed.filter(function (x) { return typeof x === 'number' && x >= 0 && x < V233_MILESTONES.length; }) : [];
+    v233State.coinsToday = v233Num(o.coinsToday);
+    v233State.totalSteps = v233Num(o.totalSteps);
+    v233State.totalCoins = v233Num(o.totalCoins);
+  } catch (e) {}
+}
+function v233Save() {
+  try { localStorage.setItem(V233_KEY, JSON.stringify(v233State)); } catch (e) {}
+}
+/* 日付（日本時間）が かわっていたら リセット */
+function v233EnsureToday() {
+  var today = v233Today();
+  if (v233State.date !== today) {
+    v233State.date = today;
+    v233State.sensor = 0;
+    v233State.manual = 0;
+    v233State.claimed = [];
+    v233State.coinsToday = 0;
+    v233Save();
+    return true;
+  }
+  return false;
+}
+/* きょうの 歩数 = センサーと 手入力の おおきい ほう（上限 10,000歩） */
+function v233Steps() { return Math.min(V233_DAILY_CAP, Math.max(v233Num(v233State.sensor), v233Num(v233State.manual))); }
+function v233BumpTotals(before) {
+  var after = v233Steps();
+  if (after > before) v233State.totalSteps = v233Num(v233State.totalSteps) + (after - before);
+}
+
+/* ---------- センサー（加速度） ---------- */
+function v233SensorApiAvailable() { return typeof window.DeviceMotionEvent !== 'undefined'; }
+function v233SensorNeedsPermission() { return !!(window.DeviceMotionEvent && typeof window.DeviceMotionEvent.requestPermission === 'function'); }
+function v233OnDeviceMotion(e) {
+  if (!v233Sensor.listening) return;
+  try { if (document.hidden) return; } catch (err) {}
+  var a = e && e.accelerationIncludingGravity;
+  if (!a) return;
+  if (a.x === null && a.y === null && a.z === null) return;
+  v233FeedAccel(a.x, a.y, a.z, Date.now());
+}
+/* 加速度の 1サンプルを 処理する（テストからも よべる）
+   ・ゆっくり追従する 値（重力＋ふだんの ゆれ）との 差が 0.85 を こえたら 1歩
+   ・つぎの 1歩までは 260ms いじょう あける（最大 約3.8歩/秒）
+   ・差が 0.3 より 小さく なったら つぎの 1歩を まつ */
+function v233FeedAccel(x, y, z, tMs) {
+  var now = (typeof tMs === 'number' && isFinite(tMs)) ? tMs : Date.now();
+  var ax = Number(x) || 0, ay = Number(y) || 0, az = Number(z) || 0;
+  var mag = Math.sqrt(ax * ax + ay * ay + az * az);
+  if (!v233Sensor.lp) v233Sensor.lp = mag;
+  v233Sensor.lp = v233Sensor.lp * 0.9 + mag * 0.1;
+  var delta = mag - v233Sensor.lp;
+  var stepped = false;
+  if (v233Sensor.armed && delta > 0.85 && (now - v233Sensor.lastStepAt) >= 260) {
+    v233Sensor.armed = false;
+    v233Sensor.lastStepAt = now;
+    stepped = true;
+    v233AddSensorSteps(1);
+  } else if (!v233Sensor.armed && delta < 0.3) {
+    v233Sensor.armed = true;
+  }
+  return { mag: mag, delta: delta, stepped: stepped };
+}
+function v233AddSensorSteps(n) {
+  n = v233Num(n) || 1;
+  v233EnsureToday();
+  var before = v233Steps();
+  v233State.sensor = Math.min(50000, v233Num(v233State.sensor) + n);
+  v233BumpTotals(before);
+  v233Save();
+  v233RefreshUI();
+  return true;
+}
+function v233StartSensorListener() {
+  if (v233Sensor.listening) return true;
+  try {
+    window.addEventListener('devicemotion', v233OnDeviceMotion, { passive: true });
+    v233Sensor.listening = true;
+    v233Sensor.permission = 'granted';
+    v233Sensor.lp = 0; v233Sensor.armed = true; v233Sensor.lastStepAt = 0;
+    try { localStorage.setItem(V233_SENSOR_KEY, '1'); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+function v233DisableSensor() {
+  try { window.removeEventListener('devicemotion', v233OnDeviceMotion); } catch (e) {}
+  v233Sensor.listening = false;
+  try { localStorage.removeItem(V233_SENSOR_KEY); } catch (e) {}
+  try { showToast('⏹ センサーを とめたよ'); } catch (e) {}
+  v233RefreshUI();
+  return false;
+}
+function v233EnableSensor() {
+  v233EnsureToday();
+  if (!v233SensorApiAvailable()) {
+    v233Sensor.permission = 'unsupported';
+    try { showToast('この端末では センサーが つかえないよ。②の手入力で 入れてね'); } catch (e) {}
+    v233RefreshUI();
+    return Promise.resolve(false);
+  }
+  var DME = window.DeviceMotionEvent;
+  if (DME && typeof DME.requestPermission === 'function') {
+    /* iPhone（iOS 13+）：ボタンを おした ときに きょかを もらう */
+    var p;
+    try { p = DME.requestPermission(); } catch (e) { p = Promise.reject(e); }
+    return Promise.resolve(p).then(function (res) {
+      if (res !== 'granted') {
+        v233Sensor.permission = res || 'denied';
+        try { showToast('センサーが きょかされなかったよ'); } catch (e) {}
+        v233RefreshUI();
+        return false;
+      }
+      v233StartSensorListener();
+      try { showToast('📳 歩数センサーを つかうよ！'); } catch (e) {}
+      v233RefreshUI();
+      return true;
+    }).catch(function () {
+      v233Sensor.permission = 'error';
+      try { showToast('センサーを つかえなかったよ'); } catch (e) {}
+      v233RefreshUI();
+      return false;
+    });
+  }
+  if (v233StartSensorListener()) {
+    try { showToast('📳 歩数センサーを つかうよ！'); } catch (e) {}
+  }
+  v233RefreshUI();
+  return Promise.resolve(v233Sensor.listening);
+}
+function v233SensorToggle() {
+  if (v233Sensor.listening) return v233DisableSensor();
+  return v233EnableSensor();
+}
+
+/* ---------- 手入力（ヘルスケアの 歩数） ---------- */
+function v233SubmitManual() {
+  v233EnsureToday();
+  var input = document.getElementById('v233-manual-input');
+  var raw = (input && input.value !== undefined && input.value !== null) ? String(input.value) : '';
+  raw = raw.replace(/[^0-9]/g, '');
+  var n = parseInt(raw, 10);
+  if (!raw || isNaN(n) || n <= 0) {
+    try { showToast('歩数を 数字で 入れてね（例: 3200）'); } catch (e) {}
+    return false;
+  }
+  if (n > 100000) {
+    try { showToast('歩数が おおすぎるよ。ヘルスケアの 数字を 入れてね'); } catch (e) {}
+    return false;
+  }
+  var before = v233Steps();
+  v233State.manual = n;
+  v233BumpTotals(before);
+  v233Save();
+  if (input) input.value = '';
+  try { showToast('👟 ' + v233Fmt(n) + '歩 を きにゅうしました'); } catch (e) {}
+  v233RefreshUI();
+  return true;
+}
+
+/* ---------- コインの 受け取り ---------- */
+function v233Claim(index) {
+  v233EnsureToday();
+  var i = Number(index);
+  var m = V233_MILESTONES[i];
+  if (!m) return false;
+  if (v233State.claimed.indexOf(i) !== -1) {
+    try { showToast('もう 受け取ったよ'); } catch (e) {}
+    v233RefreshUI();
+    return false;
+  }
+  if (v233Steps() < m.steps) {
+    try { showToast('あと ' + v233Fmt(m.steps - v233Steps()) + '歩 あるくと もらえるよ'); } catch (e) {}
+    return false;
+  }
+  v233State.claimed.push(i);
+  v233State.coinsToday = v233Num(v233State.coinsToday) + m.coins;
+  v233State.totalCoins = v233Num(v233State.totalCoins) + m.coins;
+  v233Save();
+  try { updateCoins(m.coins); } catch (e) {}
+  try { showToast('🎉 ' + v233Fmt(m.steps) + '歩 たっせい！ +' + m.coins + '🪙'); } catch (e) {}
+  v233RefreshUI();
+  return true;
+}
+function v233ClaimAll() {
+  v233EnsureToday();
+  var got = 0, coins = 0;
+  var steps = v233Steps();
+  for (var i = 0; i < V233_MILESTONES.length; i++) {
+    var m = V233_MILESTONES[i];
+    if (v233State.claimed.indexOf(i) !== -1) continue;
+    if (steps < m.steps) continue;
+    v233State.claimed.push(i);
+    v233State.coinsToday = v233Num(v233State.coinsToday) + m.coins;
+    v233State.totalCoins = v233Num(v233State.totalCoins) + m.coins;
+    got++;
+    coins += m.coins;
+  }
+  if (!got) {
+    try { showToast('まだ うけとれる コインは ないよ'); } catch (e) {}
+    v233RefreshUI();
+    return 0;
+  }
+  v233Save();
+  try { updateCoins(coins); } catch (e) {}
+  try { showToast('🎉 ' + got + 'こ まとめて うけとり！ +' + coins + '🪙'); } catch (e) {}
+  v233RefreshUI();
+  return got;
+}
+
+/* ---------- 画面の ひょうじ ---------- */
+function v233SetText(id, txt) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (el.getAttribute('data-v233-txt') === txt) return;
+  el.setAttribute('data-v233-txt', txt);
+  el.textContent = txt;
+}
+function v233BuildMilestones() {
+  var box = document.getElementById('v233-milestones');
+  if (!box || box.getAttribute('data-built') === '1') return;
+  var html = '';
+  for (var i = 0; i < V233_MILESTONES.length; i++) {
+    var m = V233_MILESTONES[i];
+    html += '<div class="v233-ms" id="v233-ms-' + i + '">'
+      + '<div class="v233-ms-left"><span class="v233-ms-step">' + v233Fmt(m.steps) + '歩</span><span class="v233-ms-coin">+' + m.coins + '🪙</span></div>'
+      + '<button class="v233-ms-btn locked" id="v233-ms-btn-' + i + '" onclick="v233Claim(' + i + ')" disabled>あと ' + v233Fmt(m.steps) + '歩</button>'
+      + '</div>';
+  }
+  box.innerHTML = html;
+  box.setAttribute('data-built', '1');
+}
+function v233RefreshUI() {
+  try {
+    var mobile = v233IsMobileDevice();
+    var steps = v233Steps();
+    var coinsToday = v233Num(v233State.coinsToday);
+    var claimableCoins = 0;
+    var i, m;
+    for (i = 0; i < V233_MILESTONES.length; i++) {
+      m = V233_MILESTONES[i];
+      if (v233State.claimed.indexOf(i) === -1 && steps >= m.steps) claimableCoins += m.coins;
+    }
+    /* ホームの ボタン（スマホ・タブレットだけ 見せる） */
+    var homeBtn = document.getElementById('home-steps-btn');
+    if (homeBtn) {
+      homeBtn.style.display = mobile ? '' : 'none';
+      homeBtn.setAttribute('aria-hidden', mobile ? 'false' : 'true');
+      v233SetText('home-steps-btn', '👟 歩数でコイン (きょう ' + v233Fmt(steps) + '歩・+' + coinsToday + '🪙)');
+    }
+    /* モーダルの きょうの 歩数 */
+    v233SetText('v233-steps-count', v233Fmt(steps));
+    if (steps >= V233_DAILY_CAP) v233SetText('v233-steps-sub', 'きょう の 歩数（上限に とどいたよ！）');
+    else v233SetText('v233-steps-sub', 'きょう の 歩数（のこり ' + v233Fmt(V233_DAILY_CAP - steps) + '歩）');
+    var fill = document.getElementById('v233-bar-fill');
+    if (fill) fill.style.width = Math.round(Math.min(1, steps / V233_DAILY_CAP) * 100) + '%';
+    v233SetText('v233-coins-line', 'きょう もらった コイン: +' + coinsToday + '🪙 ／ まだ うけとれる コイン: ' + claimableCoins + '🪙');
+    v233SetText('v233-total-line', 'これまで: ' + v233Fmt(v233State.totalSteps) + '歩 ・ +' + v233Fmt(v233State.totalCoins) + '🪙');
+    /* マイルストーンの 行 */
+    for (i = 0; i < V233_MILESTONES.length; i++) {
+      m = V233_MILESTONES[i];
+      var row = document.getElementById('v233-ms-' + i);
+      var b = document.getElementById('v233-ms-btn-' + i);
+      if (!row || !b) continue;
+      var claimed = v233State.claimed.indexOf(i) !== -1;
+      var ready = !claimed && steps >= m.steps;
+      var cls = claimed ? 'done' : (ready ? 'ready' : '');
+      if (row.className !== 'v233-ms' + (cls ? ' ' + cls : '')) row.className = 'v233-ms' + (cls ? ' ' + cls : '');
+      b.disabled = !ready;
+      if (b.className !== 'v233-ms-btn ' + (claimed ? 'done' : (ready ? 'ready' : 'locked'))) b.className = 'v233-ms-btn ' + (claimed ? 'done' : (ready ? 'ready' : 'locked'));
+      var label = claimed ? '受け取り済み' : (ready ? '受け取る' : ('あと ' + v233Fmt(m.steps - steps) + '歩'));
+      if (b.getAttribute('data-v233-label') !== label) {
+        b.setAttribute('data-v233-label', label);
+        b.textContent = label;
+      }
+    }
+    var ca = document.getElementById('v233-claimall-btn');
+    if (ca) {
+      ca.style.display = claimableCoins > 0 ? '' : 'none';
+      v233SetText('v233-claimall-btn', '🎁 まとめて 受け取る（+' + claimableCoins + '🪙）');
+    }
+    /* センサーの せつめい */
+    var sbtn = document.getElementById('v233-sensor-btn');
+    var note = 'v233-sensor-note';
+    if (v233Sensor.listening) {
+      v233SetText('v233-sensor-btn', '⏹ センサーを とめる');
+      if (sbtn) sbtn.disabled = false;
+      v233SetText(note, '✅ センサーで かぞえ中（きょう センサー: ' + v233Fmt(v233State.sensor) + '歩）');
+    } else if (!v233SensorApiAvailable()) {
+      v233SetText('v233-sensor-btn', '📳 歩数センサーを つかう');
+      if (sbtn) sbtn.disabled = true;
+      v233SetText(note, 'この 端末・ブラウザでは センサーが つかえないみたい。②の 手入力で 歩数を 入れてね。');
+    } else if (v233Sensor.permission === 'denied') {
+      v233SetText('v233-sensor-btn', '📳 歩数センサーを つかう');
+      if (sbtn) sbtn.disabled = false;
+      v233SetText(note, 'センサーが きょかされなかったよ。②の 手入力で 入れてね。');
+    } else if (v233Sensor.permission === 'error') {
+      v233SetText('v233-sensor-btn', '📳 歩数センサーを つかう');
+      if (sbtn) sbtn.disabled = false;
+      v233SetText(note, 'センサーの きょかが とれなかったよ。②の 手入力で 入れてね。');
+    } else if (v233SensorNeedsPermission()) {
+      v233SetText('v233-sensor-btn', '📳 歩数センサーを つかう');
+      if (sbtn) sbtn.disabled = false;
+      v233SetText(note, '「歩数センサーを つかう」を おすと、きょかの ボタンが 出るよ（iPhoneは はじめての とき だけ）。');
+    } else {
+      v233SetText('v233-sensor-btn', '📳 歩数センサーを つかう');
+      if (sbtn) sbtn.disabled = false;
+      v233SetText(note, '「歩数センサーを つかう」を おすと、ゲームを ひらいている あいだ 歩数を かぞえるよ。');
+    }
+    v233SetText('v233-manual-note', 'センサー: ' + v233Fmt(v233State.sensor) + '歩 ／ 手入力: ' + v233Fmt(v233State.manual) + '歩 ／ きょうの 歩数は おおきい ほうを つかうよ');
+  } catch (e) {}
+}
+function v233OpenStepsModal() {
+  if (!v233IsMobileDevice()) {
+    try { showToast('歩数でコインは スマホ・タブレットだけで つかえるよ'); } catch (e) {}
+    return;
+  }
+  v233EnsureToday();
+  v233BuildMilestones();
+  v233RefreshUI();
+  var m = document.getElementById('steps-modal');
+  if (m) m.classList.add('active');
+}
+function v233CloseStepsModal() {
+  var m = document.getElementById('steps-modal');
+  if (m) m.classList.remove('active');
+  v233RefreshUI();
+}
+function v233Init() {
+  if (v233Ready) return;
+  v233Ready = true;
+  v233Load();
+  v233EnsureToday();
+  v233BuildMilestones();
+  if (v233SensorApiAvailable() && !v233SensorNeedsPermission()) {
+    var on = false;
+    try { on = localStorage.getItem(V233_SENSOR_KEY) === '1'; } catch (e) {}
+    if (on) v233StartSensorListener();
+  }
+  v233RefreshUI();
+  try {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      v233EnsureToday();
+      v233RefreshUI();
+    });
+    window.addEventListener('storage', function (ev) {
+      if (ev && ev.key === V233_KEY) { v233Load(); v233EnsureToday(); v233RefreshUI(); }
+    });
+    setInterval(function () {
+      if (document.hidden) return;
+      if (v233EnsureToday()) v233RefreshUI();
+    }, 30000);
+  } catch (e) {}
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', v233Init);
+else v233Init();
+window.addEventListener('load', function () { v233EnsureToday(); v233RefreshUI(); });
+</script>
 <!-- v2.3.2：日本語／English の 切り替え（ホームの 🌐 ボタン・設定は この端末に 保存） -->
 <script>
 /* ===== v2.3.2 言語切り替え（日本語 / English） =====
@@ -13845,6 +14357,29 @@ var v232Lang = 'ja';
 try { v232Lang = (localStorage.getItem(V232_LANG_KEY) === 'en') ? 'en' : 'ja'; } catch (e) { v232Lang = 'ja'; }
 
 var V232_EN = {
+  /* v2.3.3：👟 歩数でコイン */
+  "👟 歩数でコイン": "👟 Steps for Coins",
+  "歩数でコイン": "Steps for Coins",
+  "歩": "steps",
+  "きょうの 歩数": "Today's steps",
+  "スマホや タブレットで 歩くと コインが もらえるよ。1日 10,000歩まで（上限）。": "Walk with your phone or tablet to earn coins. Up to 10,000 steps a day.",
+  "🎁 歩数で もらえる コイン": "🎁 Coins for your steps",
+  "📱 歩数を ふやす ほうほう": "📱 How to count steps",
+  "① ゲームを ひらいている あいだ センサーで かぞえる": "① Count steps with the sensor while the game is open",
+  "② ヘルスケアの「きょうの 歩数」を 手入力する": "② Enter today's steps from the Health app",
+  "「歩数センサーを つかう」を おすと、ゲームを ひらいている あいだ 歩数を かぞえるよ。": "Tap “Use step sensor” and it counts your steps while the game is open.",
+  "「歩数センサーを つかう」を おすと、きょかの ボタンが 出るよ（iPhoneは はじめての とき だけ）。": "Tap “Use step sensor” and a permission button appears (first time only on iPhone).",
+  "📳 歩数センサーを つかう": "📳 Use step sensor",
+  "⏹ センサーを とめる": "⏹ Stop sensor",
+  "この 端末・ブラウザでは センサーが つかえないみたい。②の 手入力で 歩数を 入れてね。": "This device or browser cannot use the sensor. Please enter your steps with ②.",
+  "センサーが きょかされなかったよ。②の 手入力で 入れてね。": "The sensor was not allowed. Please enter your steps with ②.",
+  "センサーの きょかが とれなかったよ。②の 手入力で 入れてね。": "Could not get sensor permission. Please enter your steps with ②.",
+  "iPhoneの「ヘルスケア」アプリ →「ブラウズ」→「アクティビティ」→「歩数」で きょうの 歩数が 見られるよ。": "On iPhone: Health app → Browse → Activity → Steps shows today's steps.",
+  "ヘルスケアで 見た「きょうの 合計歩数」を 入れてね。": "Enter today's total steps as shown in the Health app.",
+  "例: 3200": "e.g. 3200",
+  "📥 とうろく": "📥 Save",
+  "センサーの 歩数と 手入力の 歩数は、おおきい ほうを「きょうの 歩数」に するよ（２回 かぞえない ため）。": "The larger of sensor steps and entered steps is used as today's steps (so steps are not counted twice).",
+  "まい日 0時（日本時間）に リセット。1日 10,000歩まで。": "Resets daily at midnight (JST). Up to 10,000 steps a day.",
   "〜やり込みパズル〜": "~ A deep puzzle game ~",
   "🎍 12/28〜1/4 お正月イベント開催中！タップして詳細を見る": "🎍 New Year Event (12/28-1/4) is on! Tap for details",
   "🎄 12/20〜12/25 クリスマスイベント開催中！タップして詳細を見る": "🎄 Christmas Event (12/20-12/25) is on! Tap for details",
@@ -13953,11 +14488,11 @@ var V232_EN = {
   "🎄 クリスマスガチャ": "🎄 Christmas Gacha",
   "🎪 期間限定ガチャ": "🎪 Limited Gacha",
   "🎁 ラッキーガチャ": "🎁 Lucky Gacha",
-  "☕ 遊び方ガイド (v2.3.2)": "☕ How to Play (v2.3.2)",
+  "☕ 遊び方ガイド (v2.3.3)": "☕ How to Play (v2.3.3)",
   "🌐 英語に 切り替えました": "🌐 Switched to English",
   "🌐 日本語に 切り替えました": "🌐 日本語に 切り替えました"
 };
-var V232_EN_PAT = [["^家具 (\\d+)/(\\d+)$", "Furniture $1/$2"], ["^🌱 コーヒー豆畑 \\(育った豆:(\\d+) / 手持ち:(\\d+)豆\\)$", "🌱 Coffee Bean Farm (grown: $1 / in hand: $2 beans)"], ["^🏃 店主のコイン集め \\(1枚=\\+(\\d+)🪙\\)$", "🏃 Shopkeeper's Coin Run (1 coin = +$1🪙)"], ["^(\\S+) 3リールスロット \\(1回 🪙(\\d+)\\)$", "$1 3-Reel Slot (🪙$2 per spin)"], ["^(\\S+) 3リールスロット \\[([\\d.]+)倍\\] \\(🪙(\\d+)\\)$", "$1 3-Reel Slot [$2x] (🪙$3)"], ["^🏅 称号 \\((\\d+)/(\\d+)\\)$", "🏅 Titles ($1/$2)"], ["^🔐 アカウント（(.+)）$", "🔐 Account ($1)"], ["^🔷 もよう表示モード \\((ON|OFF)\\)$", "🔷 Pattern display mode ($1)"], ["^🎵 音楽室 \\((\\d+)曲\\)$", "🎵 Music Room ($1 songs)"], ["^📋 デイリーミッション \\(達成 (\\d+)/(\\d+)\\)$", "📋 Daily Missions (done $1/$2)"], ["^🗓 ウィークリーミッション \\(達成 (\\d+)/(\\d+)\\)$", "🗓 Weekly Missions (done $1/$2)"], ["^🏅 シーズンパス \\(Tier (\\d+)/(\\d+)・🎁(\\d+)\\)$", "🏅 Season Pass (Tier $1/$2 · 🎁$3)"], ["^📖 豆図鑑 \\(発見 (\\d+)/(\\d+)\\)$", "📖 Bean Codex (found $1/$2)"], ["^🗓 デイリーチャレンジ \\((\\d+)/(\\d+)回\\)$", "🗓 Daily Challenge ($1/$2 done)"], ["^🧬 豆のかけ合わせ \\((\\d+)/(\\d+)\\)$", "🧬 Bean Breeding ($1/$2)"], ["^🗺 ステージ選択・ランキング \\((\\d+)-(\\d+)\\)$", "🗺 Stage Select & Ranking ($1-$2)"], ["^🎁 ラッキーガチャ \\(🪙(\\d+)・限定(\\d+)%\\)$", "🎁 Lucky Gacha (🪙$1 · Limited $2%)"], ["^📅 日替わりチャレンジ \\(🪙(\\d+)\\)$", "📅 Daily Pick Challenge (🪙$1)"], ["^⏱ タイムアタック \\((\\d+)分\\)$", "⏱ Time Attack ($1 min)"], ["^🎖️ 実績 \\(全(\\d+)個\\)$", "🎖️ Achievements ($1 total)"], ["^実績 \\(全(\\d+)個\\)$", "Achievements ($1 total)"], ["^🎍 お正月イベント \\((\\d+/\\d+-\\d+/\\d+)\\)$", "🎍 New Year Event ($1)"], ["^🎄 クリスマスイベント \\((\\d+/\\d+-\\d+/\\d+)\\)$", "🎄 Christmas Event ($1)"], ["^🎍 お正月ログインパス \\(Day$", "🎍 New Year Login Pass (Day"], ["^🎪 🎄 クリスマスガチャ \\(あと(\\d+)日(\\d+)時間\\)$", "🎪 🎄 Christmas Gacha ($1d $2h left)"], ["^🎪 🎄 クリスマスガチャ \\(あと(\\d+)時間(\\d+)分\\)$", "🎪 🎄 Christmas Gacha ($1h $2m left)"], ["^あと(\\d+)日(\\d+)時間$", "$1d $2h left"], ["^あと(\\d+)時間(\\d+)分$", "$1h $2m left"], ["^あと(\\d+)分(\\d+)秒$", "$1m $2s left"], ["^あと(\\d+)日$", "$1d left"], ["^あと(\\d+)時間$", "$1h left"], ["^あと(\\d+)分$", "$1m left"], ["^あと(\\d+)秒$", "$1s left"], ["^🎪 (.+)ガチャ \\(あと(\\d+)日(\\d+)時間\\)$", "🎪 $1 Gacha ($2d $3h left)"], ["^🎪 (.+)ガチャ \\(あと(\\d+)時間(\\d+)分\\)$", "🎪 $1 Gacha ($2h $3m left)"], ["^🎪 (.+)ガチャ \\(あと(\\d+)分(\\d+)秒\\)$", "🎪 $1 Gacha ($2m $3s left)"], ["^ぜんぶで (\\d+) こ ・ (\\d+)〜(\\d+) を表示$", "Showing $2-$3 of $1"], ["^ぜんぶで (\\d+) こ$", "$1 items"], ["^購入\\(🪙(\\d+)\\)$", "Buy (🪙$1)"], ["^価格: 🪙(\\d+)$", "Price: 🪙$1"], ["^ステージ選択 \\((\\d+)-(\\d+)\\)$", "Stage Select ($1-$2)"], ["^通常 (\\d+)STG$", "Normal $1 STG"], ["^🎯 手数制限 (\\d+)STG$", "🎯 Move Limit $1 STG"], ["^❓ ブラインド (\\d+)面$", "❓ Blind $1 stages"], ["^仕分けた数: (\\d+)回$", "Sorted: $1 times"], ["^🔍 発見まで あと(\\d+)回$", "🔍 $1 more to discover"], ["^通算 (\\d+) ステージクリア \\(報酬: 🪙(\\d+)\\)$", "Clear $1 stages in total (reward: 🪙$2)"], ["^累計 (\\d+) コイン獲得 \\(報酬: 🪙(\\d+)\\)$", "Earn $1 coins in total (reward: 🪙$2)"], ["^ラッキーガチャを(\\d+)回まわす \\(報酬: 🪙(\\d+)\\)$", "Spin the Lucky Gacha $1 times (reward: 🪙$2)"], ["^デイリーチャレンジを(\\d+)回達成する \\(報酬: 🪙(\\d+)\\)$", "Complete the Daily Challenge $1 times (reward: 🪙$2)"], ["^フィーバーモードに(\\d+)回入る \\(報酬: 🪙(\\d+)\\)$", "Enter Fever Mode $1 times (reward: 🪙$2)"], ["^通常モード STAGE (\\d+) クリア \\(報酬: 🪙(\\d+)\\)$", "Normal Mode: clear STAGE $1 (reward: 🪙$2)"], ["^通常モード STAGE (\\d+) クリア$", "Normal Mode: clear STAGE $1"], ["^ゲージ (\\d+)%$", "Gauge $1%"], ["^STAGE (\\d+) クリア！$", "STAGE $1 CLEAR!"], ["^⏱ (\\d+)秒 ・ \\+(\\d+)🪙$", "⏱ $1s · +$2🪙"], ["^🎰 スピン開始 \\(🪙(\\d+)\\)$", "🎰 Spin (🪙$1)"], ["^🎉 STAGE (\\d+) クリア特典！$", "🎉 STAGE $1 Clear Bonus!"]].map(function (p) { return [new RegExp(p[0]), p[1]]; });
+var V232_EN_PAT = [["^家具 (\\d+)/(\\d+)$", "Furniture $1/$2"], ["^🌱 コーヒー豆畑 \\(育った豆:(\\d+) / 手持ち:(\\d+)豆\\)$", "🌱 Coffee Bean Farm (grown: $1 / in hand: $2 beans)"], ["^🏃 店主のコイン集め \\(1枚=\\+(\\d+)🪙\\)$", "🏃 Shopkeeper's Coin Run (1 coin = +$1🪙)"], ["^(\\S+) 3リールスロット \\(1回 🪙(\\d+)\\)$", "$1 3-Reel Slot (🪙$2 per spin)"], ["^(\\S+) 3リールスロット \\[([\\d.]+)倍\\] \\(🪙(\\d+)\\)$", "$1 3-Reel Slot [$2x] (🪙$3)"], ["^🏅 称号 \\((\\d+)/(\\d+)\\)$", "🏅 Titles ($1/$2)"], ["^🔐 アカウント（(.+)）$", "🔐 Account ($1)"], ["^🔷 もよう表示モード \\((ON|OFF)\\)$", "🔷 Pattern display mode ($1)"], ["^🎵 音楽室 \\((\\d+)曲\\)$", "🎵 Music Room ($1 songs)"], ["^📋 デイリーミッション \\(達成 (\\d+)/(\\d+)\\)$", "📋 Daily Missions (done $1/$2)"], ["^🗓 ウィークリーミッション \\(達成 (\\d+)/(\\d+)\\)$", "🗓 Weekly Missions (done $1/$2)"], ["^🏅 シーズンパス \\(Tier (\\d+)/(\\d+)・🎁(\\d+)\\)$", "🏅 Season Pass (Tier $1/$2 · 🎁$3)"], ["^📖 豆図鑑 \\(発見 (\\d+)/(\\d+)\\)$", "📖 Bean Codex (found $1/$2)"], ["^🗓 デイリーチャレンジ \\((\\d+)/(\\d+)回\\)$", "🗓 Daily Challenge ($1/$2 done)"], ["^🧬 豆のかけ合わせ \\((\\d+)/(\\d+)\\)$", "🧬 Bean Breeding ($1/$2)"], ["^🗺 ステージ選択・ランキング \\((\\d+)-(\\d+)\\)$", "🗺 Stage Select & Ranking ($1-$2)"], ["^🎁 ラッキーガチャ \\(🪙(\\d+)・限定(\\d+)%\\)$", "🎁 Lucky Gacha (🪙$1 · Limited $2%)"], ["^📅 日替わりチャレンジ \\(🪙(\\d+)\\)$", "📅 Daily Pick Challenge (🪙$1)"], ["^⏱ タイムアタック \\((\\d+)分\\)$", "⏱ Time Attack ($1 min)"], ["^🎖️ 実績 \\(全(\\d+)個\\)$", "🎖️ Achievements ($1 total)"], ["^実績 \\(全(\\d+)個\\)$", "Achievements ($1 total)"], ["^🎍 お正月イベント \\((\\d+/\\d+-\\d+/\\d+)\\)$", "🎍 New Year Event ($1)"], ["^🎄 クリスマスイベント \\((\\d+/\\d+-\\d+/\\d+)\\)$", "🎄 Christmas Event ($1)"], ["^🎍 お正月ログインパス \\(Day$", "🎍 New Year Login Pass (Day"], ["^🎪 🎄 クリスマスガチャ \\(あと(\\d+)日(\\d+)時間\\)$", "🎪 🎄 Christmas Gacha ($1d $2h left)"], ["^🎪 🎄 クリスマスガチャ \\(あと(\\d+)時間(\\d+)分\\)$", "🎪 🎄 Christmas Gacha ($1h $2m left)"], ["^あと(\\d+)日(\\d+)時間$", "$1d $2h left"], ["^あと(\\d+)時間(\\d+)分$", "$1h $2m left"], ["^あと(\\d+)分(\\d+)秒$", "$1m $2s left"], ["^あと(\\d+)日$", "$1d left"], ["^あと(\\d+)時間$", "$1h left"], ["^あと(\\d+)分$", "$1m left"], ["^あと(\\d+)秒$", "$1s left"], ["^🎪 (.+)ガチャ \\(あと(\\d+)日(\\d+)時間\\)$", "🎪 $1 Gacha ($2d $3h left)"], ["^🎪 (.+)ガチャ \\(あと(\\d+)時間(\\d+)分\\)$", "🎪 $1 Gacha ($2h $3m left)"], ["^🎪 (.+)ガチャ \\(あと(\\d+)分(\\d+)秒\\)$", "🎪 $1 Gacha ($2m $3s left)"], ["^ぜんぶで (\\d+) こ ・ (\\d+)〜(\\d+) を表示$", "Showing $2-$3 of $1"], ["^ぜんぶで (\\d+) こ$", "$1 items"], ["^購入\\(🪙(\\d+)\\)$", "Buy (🪙$1)"], ["^価格: 🪙(\\d+)$", "Price: 🪙$1"], ["^ステージ選択 \\((\\d+)-(\\d+)\\)$", "Stage Select ($1-$2)"], ["^通常 (\\d+)STG$", "Normal $1 STG"], ["^🎯 手数制限 (\\d+)STG$", "🎯 Move Limit $1 STG"], ["^❓ ブラインド (\\d+)面$", "❓ Blind $1 stages"], ["^仕分けた数: (\\d+)回$", "Sorted: $1 times"], ["^🔍 発見まで あと(\\d+)回$", "🔍 $1 more to discover"], ["^通算 (\\d+) ステージクリア \\(報酬: 🪙(\\d+)\\)$", "Clear $1 stages in total (reward: 🪙$2)"], ["^累計 (\\d+) コイン獲得 \\(報酬: 🪙(\\d+)\\)$", "Earn $1 coins in total (reward: 🪙$2)"], ["^ラッキーガチャを(\\d+)回まわす \\(報酬: 🪙(\\d+)\\)$", "Spin the Lucky Gacha $1 times (reward: 🪙$2)"], ["^デイリーチャレンジを(\\d+)回達成する \\(報酬: 🪙(\\d+)\\)$", "Complete the Daily Challenge $1 times (reward: 🪙$2)"], ["^フィーバーモードに(\\d+)回入る \\(報酬: 🪙(\\d+)\\)$", "Enter Fever Mode $1 times (reward: 🪙$2)"], ["^通常モード STAGE (\\d+) クリア \\(報酬: 🪙(\\d+)\\)$", "Normal Mode: clear STAGE $1 (reward: 🪙$2)"], ["^通常モード STAGE (\\d+) クリア$", "Normal Mode: clear STAGE $1"], ["^ゲージ (\\d+)%$", "Gauge $1%"], ["^STAGE (\\d+) クリア！$", "STAGE $1 CLEAR!"], ["^⏱ (\\d+)秒 ・ \\+(\\d+)🪙$", "⏱ $1s · +$2🪙"], ["^🎰 スピン開始 \\(🪙(\\d+)\\)$", "🎰 Spin (🪙$1)"], ["^👟 歩数でコイン \\(きょう ([\\d,]+)歩・\\+(\\d+)🪙\\)$", "👟 Steps for Coins ($1 steps · +$2🪙)"], ["^きょう の 歩数（のこり ([\\d,]+)歩）$", "Today's steps ($1 steps to go)"], ["^きょう の 歩数（上限に とどいたよ！）$", "Today's steps (daily limit reached!)"], ["^きょう もらった コイン: \\+(\\d+)🪙 ／ まだ うけとれる コイン: (\\d+)🪙$", "Coins earned today: +$1🪙 / ready to claim: $2🪙"], ["^([\\d,]+)歩$", "$1 steps"], ["^あと ([\\d,]+)歩$", "$1 steps to go"], ["^あと ([\\d,]+)歩 あるくと もらえるよ$", "Walk $1 more steps to claim"], ["^✅ センサーで かぞえ中（きょう センサー: ([\\d,]+)歩）$", "✅ Sensor is counting (sensor today: $1 steps)"], ["^センサー: ([\\d,]+)歩 ／ 手入力: ([\\d,]+)歩 ／ きょうの 歩数は おおきい ほうを つかうよ$", "Sensor: $1 steps / Entered: $2 steps / today's steps = the larger one"], ["^これまで: ([\\d,]+)歩 ・ \\+(\\d+)🪙$", "All time: $1 steps · +$2🪙"], ["^🎁 まとめて 受け取る（\\+(\\d+)🪙）$", "🎁 Claim all (+$1🪙)"], ["^🎉 ([\\d,]+)歩 たっせい！ \\+(\\d+)🪙$", "🎉 $1 steps reached! +$2🪙"], ["^👟 ([\\d,]+)歩 を きにゅうしました$", "👟 Saved $1 steps"], ["^🎉 (\\d+)こ まとめて うけとり！ \\+(\\d+)🪙$", "🎉 Claimed $1 rewards! +$2🪙"], ["^もう 受け取ったよ$", "Already claimed"], ["^まだ うけとれる コインは ないよ$", "No coins to claim yet"], ["^歩数を 数字で 入れてね（例: 3200）$", "Please enter your steps as a number (e.g. 3200)"], ["^歩数が おおすぎるよ。ヘルスケアの 数字を 入れてね$", "That's too many steps. Please enter the number from the Health app"], ["^⏹ センサーを とめたよ$", "⏹ Sensor stopped"], ["^📳 歩数センサーを つかうよ！$", "📳 Step sensor is on!"], ["^この端末では センサーが つかえないよ。②の手入力で 入れてね$", "This device cannot use the sensor. Please enter your steps with ②"], ["^センサーが きょかされなかったよ$", "Sensor permission was not granted"], ["^センサーを つかえなかったよ$", "Could not use the sensor"], ["^歩数でコインは スマホ・タブレットだけで つかえるよ$", "Steps for Coins is only available on phones and tablets"], ["^🎉 STAGE (\\d+) クリア特典！$", "🎉 STAGE $1 Clear Bonus!"]].map(function (p) { return [new RegExp(p[0]), p[1]]; });
 
 var v232TextOrig = new WeakMap();   /* テキストノード → もとの 日本語 */
 var v232AttrOrig = new WeakMap();   /* 要素 → { attr: もとの 日本語 } */
