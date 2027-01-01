@@ -15346,6 +15346,36 @@ var V234_LABEL_EN = {
   pattern: { plain: 'Plain', dot: 'Polka Dot', stripe: 'Stripes', star: 'Starry Sky', heart: 'Sparkle' },
   theme: { cafe: 'Cafe', bloom: 'Bloom', sun: 'Sunrise', book: 'Book', season: 'Season', wood: 'Woodland', week: 'Weekly', night: 'Night Cafe', gold: 'Golden', space: 'Space' }
 };
+var V234_EXTRA_EN = {
+  'これから': 'Upcoming', '開催中': 'Live now', '終了': 'Ended',
+  'お正月ガチャ': 'New Year Gacha', 'バレンタインガチャ': 'Valentine Gacha', 'さくらガチャ': 'Sakura Gacha',
+  'はるいろガチャ': 'Spring Colors Gacha', 'こどもの日ガチャ': "Children's Day Gacha", 'あじさいガチャ': 'Hydrangea Gacha',
+  'うみガチャ': 'Ocean Gacha', 'なつまつりガチャ': 'Summer Festival Gacha', 'おつきみガチャ': 'Moon-Viewing Gacha',
+  'ハロウィンガチャ': 'Halloween Gacha', 'こうようガチャ': 'Autumn Leaves Gacha', 'クリスマスガチャ': 'Christmas Gacha',
+  'あたらしい年の はじまりを いわう お正月の限定アイテム！': 'Celebrate the start of a new year with limited items!',
+  'チョコレートみたいに あまい バレンタインの限定アイテム！': 'Sweet Valentine limited items, just like chocolate!',
+  '春いちばん さくらが さく 季節の限定アイテム！': 'Limited spring items for the first cherry blossoms of the season!',
+  'チューリップと わかくさの 春の限定アイテム！': 'Limited spring items inspired by tulips and fresh green grass!',
+  'こいのぼりが およぐ 5月の限定アイテム！': 'Limited May items with carp streamers flying in the sky!',
+  '雨の日に きれいに さく あじさいの限定アイテム！': 'Beautiful hydrangea items for rainy days!',
+  'なつのはじまり！うみの きらめきの限定アイテム！': 'Summer begins! Limited items inspired by the sparkling sea!',
+  '花火が 夜空に さく！なつまつりの限定アイテム！': 'Fireworks light up the night! Limited summer festival items!',
+  'お月さまと おだんごの 秋の限定アイテム！': 'Autumn items for moon viewing and dango!',
+  'カボチャと おばけの ハロウィン限定アイテム！': 'Halloween items with pumpkins and ghosts!',
+  'もみじが まっかに そまる 秋の限定アイテム！': 'Autumn items with bright red maple leaves!',
+  'メリークリスマス！ツリーと プレゼントの限定アイテム！': 'Merry Christmas! Limited tree and present items!',
+  'ステージを1回クリアしよう': 'Clear 1 stage', '今日はステージを3回クリアしよう': 'Clear 3 stages today',
+  'ステージを5回クリアしよう': 'Clear 5 stages', '通常モードのステージを1回クリアしよう': 'Clear 1 stage in Normal Mode',
+  '通常モードのステージを3回クリアしよう': 'Clear 3 stages in Normal Mode', '🎯 手数制限モードを1回クリアしよう': '🎯 Clear 1 stage in Move-Limit Mode',
+  'ラッキーガチャを1回回そう': 'Spin the Lucky Gacha once', 'ラッキーガチャを3回回そう': 'Spin the Lucky Gacha 3 times',
+  '3リールスロットを1回スピンしよう': 'Spin the 3-Reel Slot once', '3リールスロットを3回スピンしよう': 'Spin the 3-Reel Slot 3 times',
+  '店主のコイン集めでコインを5枚あつめよう': "Collect 5 coins in the Shopkeeper's Coin Run",
+  '店主のコイン集めでコインを15枚あつめよう': "Collect 15 coins in the Shopkeeper's Coin Run",
+  'コインを合計100枚かせごう': 'Earn 100 coins in total', 'コインを合計300枚かせごう': 'Earn 300 coins in total',
+  '日替わりチャレンジをクリアしよう': 'Complete the Daily Challenge',
+  'タイムアタックで3ステージクリアしよう': 'Clear 3 stages in Time Attack',
+  'コーヒー豆畑で豆を収穫しよう': 'Harvest beans from the Coffee Bean Farm'
+};
 var V234_PRODUCT_EN = Object.create(null);
 function v234TranslateGeneratedProduct(item) {
   if (!item || !item.id) return null;
@@ -15377,6 +15407,47 @@ var V234_MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'J
 function v234TranslateDynamic(t) {
   var special = v234TranslateSpecial(t);
   if (special !== null) return special;
+  var m = t.match(/^(⬜|✅) (.+)$/);
+  if (m && V234_EXTRA_EN[m[2]]) return `${m[1]} ${V234_EXTRA_EN[m[2]]}`;
+  m = t.match(/^(\S+) (.+ガチャ)$/);
+  if (m && V234_EXTRA_EN[m[2]]) return `${m[1]} ${V234_EXTRA_EN[m[2]]}`;
+  m = t.match(/^🎪 (\S+) (.+ガチャ) \(あと(\d+)日(\d+)時間\)$/);
+  if (m && V234_EXTRA_EN[m[2]]) return `🎪 ${m[1]} ${V234_EXTRA_EN[m[2]]} (${m[3]}d ${m[4]}h left)`;
+  m = t.match(/^(\S+) (\d{1,2})月 (.+ガチャ)$/);
+  if (m && V234_EXTRA_EN[m[3]]) return `${m[1]} ${V234_MONTHS_EN[Number(m[2]) - 1]} ${V234_EXTRA_EN[m[3]]}`;
+  m = t.match(/^開催期間：(\d{4}-\d{2}-\d{2}) 〜 (\d{4}-\d{2}-\d{2})（日本時間）／ (.+)$/);
+  if (m) {
+    var eventDescEn = V234_EXTRA_EN[m[3]] || V234_EN[m[3]] || m[3];
+    if (!/[\u3040-\u30ff\u3400-\u9fff]/.test(eventDescEn)) return `Event period: ${m[1]} to ${m[2]} (Japan time) / ${eventDescEn}`;
+  }
+  m = t.match(/^🎍 Day (\d+) 報酬（お年玉増量中！）：🪙\+([\d,]+) & 🎫\+(\d+)(.*)$/);
+  if (m) {
+    var themeSuffix = m[4] ? m[4].replace(/^ ＋🎁限定テーマ「(.+)」$/, function (_, name) { return ` + 🎁 Limited theme “${v234KnownEn(name)}”`; }) : '';
+    return `🎍 Day ${m[1]} Reward (New Year bonus!): 🪙+${m[2]} & 🎫+${m[3]}${themeSuffix}`;
+  }
+  m = t.match(/^📅 (\d{4}-\d{2}-\d{2})（日本時間）のお題$/);
+  if (m) return `📅 Challenge for ${m[1]} (Japan time)`;
+  m = t.match(/^きょうは 豆を (\d+)個 仕分けよう！$/);
+  if (m) return `Today's goal: Sort ${m[1]} beans!`;
+  m = t.match(/^きょうは (\d+)回 れんぞくで せいこうさせよう！$/);
+  if (m) return `Today's goal: Make ${m[1]} successful moves in a row!`;
+  m = t.match(/^きょうは (🟤 かるい豆|🟠 ふつうの豆|⚫ こい豆|🍵 まっちゃ豆|🌈 にじいろ豆) を (\d+)個 うごかそう！$/);
+  if (m) {
+    var beanNameEn = { '🟤 かるい豆': 'light beans', '🟠 ふつうの豆': 'medium beans', '⚫ こい豆': 'dark beans', '🍵 まっちゃ豆': 'matcha beans', '🌈 にじいろ豆': 'rainbow beans' }[m[1]];
+    if (beanNameEn) return `Today's goal: Move ${m[2]} ${beanNameEn}!`;
+  }
+  m = t.match(/^きょうは ステージを (\d+)回 クリアしよう！$/);
+  if (m) return `Today's goal: Clear ${m[1]} stage${m[1] === '1' ? '' : 's'}!`;
+  m = t.match(/^きょうは フィーバーに (\d+)回 入ろう！$/);
+  if (m) return `Today's goal: Trigger Fever ${m[1]} time${m[1] === '1' ? '' : 's'}!`;
+  var dailyText = {
+    'ステージで豆をうごかすたびに 1個 かぞえます': 'Counts 1 bean each time you move one in a stage',
+    'まちがえずに つづけて うごかすと コンボが ふえます（7秒以内）': 'Keep making correct moves to build a combo (within 7 seconds)',
+    'その豆を うごかすたびに 1個 かぞえます': 'Counts 1 each time you move that bean',
+    'どのモードでも OK！クリアすると 1回 かぞえます': 'Any mode counts! Each clear adds 1',
+    'れんぞくで せいこうさせると フィーバーに 入ります': 'Make successful moves in a row to trigger Fever'
+  };
+  if (dailyText[t]) return dailyText[t];
   var m = t.match(/(❄|🌸|🌷|☀|🍁|🍂|🌿)?\s*(\d{1,2})月シーズン(\d{4})/);
   if (m) {
     var month = Math.max(1, Math.min(12, Number(m[2])));
@@ -15458,8 +15529,13 @@ function v232HasJa(s) { return /[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/.test(
 function v232Translate(t) {
   if (!t || !v232HasJa(t)) return null;
   if (typeof V234_EN !== 'undefined' && Object.prototype.hasOwnProperty.call(V234_EN, t)) return V234_EN[t];
+  if (typeof V234_EXTRA_EN !== 'undefined' && Object.prototype.hasOwnProperty.call(V234_EXTRA_EN, t)) return V234_EXTRA_EN[t];
   if (typeof V234_PRODUCT_EN !== 'undefined' && Object.prototype.hasOwnProperty.call(V234_PRODUCT_EN, t)) return V234_PRODUCT_EN[t];
   if (Object.prototype.hasOwnProperty.call(V232_EN, t)) return V232_EN[t];
+  if (typeof v234TranslateDynamic === 'function') {
+    var priorityDynamicTranslation = v234TranslateDynamic(t);
+    if (priorityDynamicTranslation !== null) return priorityDynamicTranslation;
+  }
   for (var i = 0; i < V232_EN_PAT.length; i++) {
     if (V232_EN_PAT[i][0].test(t)) return t.replace(V232_EN_PAT[i][0], V232_EN_PAT[i][1]);
   }
